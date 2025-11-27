@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Network Device Clarification Quiz - Minecraft Edition</title>
+    <style>
+        /* Minecraft Theme Base Styles */
+        body {
+            font-family: 'Courier New', monospace; /* Blocky/Pixel font */
+            line-height: 1.5;
+            margin: 0;
+            padding: 50px; /* Increased padding to make room for the custom border images */
+            color: #DDD; /* Light text color */
+            
+            /* Custom Redstone Border Implementation (Using multiple background images) */
+            background-color: #555; /* Dark gray stone background */
+            background-image:
+                /* 1. Top Border (Horizontal Redstone) */
+                url('reddusthorizontal.gif'), 
+                /* 2. Bottom Border (Horizontal Redstone) */
+                url('reddusthorizontal.gif'), 
+                /* 3. Left Border (Vertical Redstone) */
+                url('reddustvertical.gif'), 
+                /* 4. Right Border (Vertical Redstone) */
+                url('reddustvertical.gif'),
+                /* 5. Inner subtle texture (Original background) */
+                url('https://placehold.co/100x100/404040/404040?text=.'); 
+            
+            background-repeat:
+                repeat-x, /* Top */
+                repeat-x, /* Bottom */
+                repeat-y, /* Left */
+                repeat-y, /* Right */
+                repeat;   /* Inner texture */
+            
+            background-position:
+                top left,    /* Top edge, starting at the left */
+                bottom left, /* Bottom edge, starting at the left */
+                top left,    /* Left edge, starting at the top */
+                top right,   /* Right edge, starting at the top */
+                center;      /* Inner texture */
+        }
+        
+        #container {
+            max-width: 1000px;
+            margin: auto;
+            background: #333; /* Dark block color */
+            padding: 30px;
+            border: 4px solid #111; /* Dark border */
+            box-shadow: 8px 8px 0px 0px #1e1e1e; /* Blocky shadow effect */
+        }
+        h1, h2, h3 {
+            color: #a0f0a0; /* Creeper green header text */
+            font-size: 1.8em;
+            margin-top: 25px;
+            padding-bottom: 5px;
+            border-bottom: 2px solid #555;
+            display: flex;
+            align-items: center;
+        }
+        p, ul {
+            color: #EEE;
+        }
+
+        /* Torch Icons for Section Completion */
+        .torch-icon {
+            width: 30px;
+            height: 30px;
+            margin-right: 10px;
+            image-rendering: pixelated;
+        }
+
+        /* Lever/Table Styling */
+        .lever-table-wrapper {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+        .lever-icon {
+            width: 50px;
+            height: 50px;
+            margin-right: 15px;
+            cursor: pointer;
+            image-rendering: pixelated;
+            flex-shrink: 0; /* Prevents lever from shrinking */
+        }
+        .hidden-table {
+            max-height: 0;
+            overflow: hidden;
+            opacity: 0;
+            transition: max-height 0.8s ease-out, opacity 0.8s ease-out;
+            border: 2px dashed #444;
+            padding: 0 10px;
+            width: 100%;
+        }
+        .visible-table {
+            max-height: 2000px; /* Large value to ensure content fits */
+            opacity: 1;
+            padding: 10px;
+            border: 2px solid #a0f0a0;
+        }
+        
+        /* Table Styles */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9em;
+            background-color: #444;
+        }
+        th, td {
+            border: 1px solid #777;
+            padding: 10px;
+            text-align: left;
+        }
+        th {
+            background-color: #555;
+            color: #FFC; /* Gold-ish text */
+        }
+
+        /* Quiz Styles */
+        #quiz-section {
+            border-top: 3px solid #007bff;
+            padding-top: 20px;
+            margin-top: 30px;
+            background-color: #2a2a2a;
+            padding: 20px;
+            box-shadow: inset 0 0 10px #111;
+        }
+        #question-box {
+            padding: 20px;
+            border: 3px solid #FF5555; /* Redstone border */
+            border-radius: 4px;
+            margin-bottom: 20px;
+            background-color: #1e1e1e;
+        }
+        #question-text {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #FF5555; /* Redstone color */
+        }
+        .option-label {
+            display: block;
+            padding: 10px;
+            margin-bottom: 8px;
+            border: 2px solid #666;
+            border-radius: 0; /* Blocky edges */
+            cursor: pointer;
+            transition: background-color 0.1s;
+            background-color: #444;
+            color: #EEE;
+        }
+        .option-label:hover {
+            background-color: #555;
+            border-color: #a0f0a0;
+        }
+        .option-label input[type="radio"] {
+            margin-right: 10px;
+        }
+        #feedback {
+            margin-top: 15px;
+            font-weight: bold;
+            min-height: 20px;
+        }
+        #results {
+            margin-top: 20px;
+            padding: 20px;
+            border: 4px solid #00AA00; /* Emerald green border */
+            border-radius: 0;
+            background-color: #225522;
+            font-size: 1.1em;
+            text-align: center;
+            display: none;
+        }
+        button {
+            padding: 10px 20px;
+            background-color: #7A7A7A; /* Iron block color */
+            color: black;
+            border: 2px solid #555;
+            border-bottom: 4px solid #555;
+            cursor: pointer;
+            margin-top: 10px;
+            font-size: 1em;
+            box-shadow: 2px 2px 0px #000;
+        }
+        button:hover {
+            background-color: #999;
+            border-top: 4px solid #555;
+            border-bottom: 2px solid #555;
+        }
+        .correct {
+            background-color: #28a745 !important;
+            border-color: #1e7e34 !important;
+            color: white !important;
+        }
+        .incorrect {
+            background-color: #dc3545 !important;
+            border-color: #bd2130 !important;
+            color: white !important;
+        }
+    </style>
+</head>
+<body>
+
+<div id="container">
+
+    <div id="education-section">
+        <h1>Clarifying Types of Switches & Routers</h1>
+
+        <!-- SECTION 1: Switches -->
+        <div class="section-container" id="section-1">
+            <h2 id="title-1"><img src="unlittorch.png" id="torch-1" class="torch-icon" alt="Unlit Torch"> 1. Switches: Differentiating by Function and Management</h2>
+            <p>Switches operate primarily at <b>Layer 2 (Data Link Layer)</b>, connecting devices within a single Local Area Network (LAN) by forwarding traffic based on a device's <b>MAC address</b>. Pull the lever to reveal the details!</p>
+
+            <div class="lever-table-wrapper">
+                <img src="leverup.gif" class="lever-icon" data-section="1" data-table-id="table-1" onclick="toggleTable(this, 'table-1-content')" alt="Lever Up">
+                <div id="table-1-content" class="hidden-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Device Type</th>
+                                <th>Defining Feature</th>
+                                <th>Recommended Use Case</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Unmanaged Switch</td>
+                                <td><b>Plug-and-play</b>; no configuration or settings. The entire device functions as one large VLAN.</td>
+                                <td>Small homes or small offices where simple connectivity is the only requirement. For example, you need multiple devices to be hardwired but there is limited ports or drops available.</td>
+                            </tr>
+                            <tr>
+                                <td>Managed Switch</td>
+                                <td>Offers high-level configuration and control. Supports advanced features like VLANs (network segmentation), Quality of Service (traffic prioritization), and remote <i>monitoring</i> (SNMP).</td>
+                                <td>Enterprise networks, data centers, or any environment where <b>traffic control and security</b> are essential.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 2: Layer 3 Switches -->
+        <div class="section-container" id="section-2">
+            <h2 id="title-2"><img src="unlittorch.png" id="torch-2" class="torch-icon" alt="Unlit Torch"> 2. Layer 3 Switches: The Bridge</h2>
+            <p>A <b>Layer 3 Switch</b> is a specialized device that combines the functionalities of a traditional switch and a router. Pull the lever to see its unique attributes.</p>
+            
+            <div class="lever-table-wrapper">
+                <img src="leverup.gif" class="lever-icon" data-section="2" data-table-id="table-2" onclick="toggleTable(this, 'table-2-content')" alt="Lever Up">
+                <div id="table-2-content" class="hidden-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Aspect</th>
+                                <th>Layer 3 Switch</th>
+                                <th>Comparison to Router</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Primary Function</td>
+                                <td>Performs <b>switching (Layer 2)</b> and <b>routing (Layer 3)</b> functionality.</td>
+                                <td>Routes traffic <b>between VLANs or subnets</b> within a LAN environment.</td>
+                            </tr>
+                            <tr>
+                                <td>Forwarding</td>
+                                <td>Based on both <b>MAC and IP addresses</b>.</td>
+                                <td>Uses specialized <b>hardware (ASICs)</b> for faster, lower-latency internal routing.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <h3>The Overlap: Managed vs. Layer 3</h3>
+            <ul>
+                <li>The term "<b>Managed</b>" refers to the ability to  <b>configure and control</b> the switch's features (VLANs, QoS).</li>
+                <li>The term "<b>Layer 3</b>" refers to the ability to  <b>route traffic</b> between different IP networks.</li>
+                <li> <b>All Layer 3 switches are inherently Managed</b> because routing protocols require configuration.</li>
+                <li> <b>Not all Managed switches are Layer 3</b>; many only operate at Layer 2.</li>
+            </ul>
+        </div>
+
+        <!-- SECTION 3: Routers -->
+        <div class="section-container" id="section-3">
+            <h2 id="title-3"><img src="unlittorch.png" id="torch-3" class="torch-icon" alt="Unlit Torch"> 3. Routers: Differentiating by Scale and Features</h2>
+            <p>Routers primarily operate at  <b>Layer 3 (Network Layer)</b>, directing data packets  <b>between different networks</b> (e.g., your LAN and the Internet). They are your network's security gateway. Pull the lever to learn the differences of a home router vs a business router!</p>
+
+            <div class="lever-table-wrapper">
+                <img src="leverup.gif" class="lever-icon" data-section="3" data-table-id="table-3" onclick="toggleTable(this, 'table-3-content')" alt="Lever Up">
+                <div id="table-3-content" class="hidden-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Feature/Aspect</th>
+                                <th>Home Router (SOHO)</th>
+                                <th>Business / Enterprise Router</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Core Function</td>
+                                <td>Connects the home LAN to the ISP/Internet. Often a combination of a router, switch, and access point.</td>
+                                <td>Connects multiple complex networks (LANs) together. Acts as the central  <b>traffic controller</b> for an office.</td>
+                            </tr>
+                            <tr>
+                                <td>Security</td>
+                                <td>Standard security and a basic firewall.</td>
+                                <td> <b>Advanced Security:</b> Includes robust, stateful firewalls, Intrusion Detection/Prevention (IDS/IPS), and full  <b>VPN server</b> functionality.</td>
+                            </tr>
+                            <tr>
+                                <td>Performance</td>
+                                <td>Can become a  <b>bottleneck</b> under the heavy, continuous load of an office environment.</td>
+                                <td>Equipped with powerful processors and RAM to handle  <b>dozens or hundreds of concurrent connections</b> and complex routing tasks without degradation.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <p>When should you use a business router?? For any small business that handles sensitive data, requires secure remote access (VPN), or needs consistent, high-performance uptime.</p>
+        </div>
+    </div>
+    
+    <hr style="border-color:#FF5555;">
+
+    <!-- Quiz Section -->
+    <div id="quiz-section">
+        <h2>Challenge: Redstone Classification</h2>
+        <p>Your task is to classify these devices to activate the redstone current!</p>
+
+        <div id="question-box">
+            <div id="question-text"></div>
+            <form id="quiz-form">
+                <div id="options-container"></div>
+            </form>
+            <div id="feedback"></div>
+            <button id="next-button" onclick="nextQuestion()" disabled>Next Question</button>
+        </div>
+
+        <div id="results" style="display: none;">
+            <h3>Quiz Complete!</h3>
+            <p id="score-text"></p>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // --- Configuration and Resources ---
+    const RESOURCES = {
+        // NOTE: These must be actual file paths in the environment for the images and audio to load.
+        LEVER_UP: "leverup.gif",
+        LEVER_DOWN: "leverdown.gif",
+        UNLIT_TORCH: "unlittorch.png",
+        LIT_TORCH: "littorch.png",
+        LEVER_SOUND: "lever.mp3",
+        CORRECT_SOUND: "correct.mp3",
+        INCORRECT_SOUND: "oof.mp3",
+    };
+
+    const sectionCompletion = {
+        '1': { total: 1, revealed: 0 },
+        '2': { total: 1, revealed: 0 },
+        '3': { total: 1, revealed: 0 }
+    };
+
+    const questions = [
+        {
+            question: "This device operates primarily at Layer 2, features no configuration, and functions as one large VLAN.",
+            answer: "Unmanaged Switch"
+        },
+        {
+            question: "This device is required in an enterprise network. It operates at Layer 2 but supports VLANs, QoS, and remote monitoring.",
+            answer: "Managed Switch"
+        },
+        {
+            question: "This device connects your internal LAN to the ISP, handles basic security, and is often a combination of a router, switch, and access point.",
+            answer: "Home Router (SOHO)"
+        },
+        {
+            question: "This device is necessary for a commercial environment, providing advanced security (IDS/IPS) and the capability to connect multiple complex networks.",
+            answer: "Business Router"
+        },
+        {
+            question: "This device combines Layer 2 and Layer 3 functionality, using specialized hardware (ASICs) for high-speed inter-VLAN routing.",
+            answer: "Layer 3 Switch"
+        }
+    ];
+
+    const options = [
+        "Business Router",
+        "Home Router (SOHO)",
+        "Unmanaged Switch",
+        "Managed Switch",
+        "Layer 3 Switch"
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let answered = false;
+
+    // --- DOM Elements ---
+    const questionTextEl = document.getElementById('question-text');
+    const optionsContainer = document.getElementById('options-container');
+    const feedbackEl = document.getElementById('feedback');
+    const nextButton = document.getElementById('next-button');
+    const resultsEl = document.getElementById('results');
+    const scoreTextEl = document.getElementById('score-text');
+
+    // --- Utility Functions ---
+
+    function playAudio(path) {
+        try {
+            // Using a new Audio object to allow simultaneous playback
+            const audio = new Audio(path);
+            audio.play();
+        } catch (e) {
+            console.warn("Audio playback failed (check if the files exist):", e);
+        }
+    }
+
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+    }
+    
+    // --- Interactive Table Logic ---
+
+    function checkSectionCompletion(sectionId) {
+        const sectionData = sectionCompletion[sectionId];
+        if (sectionData.revealed >= sectionData.total) {
+            document.getElementById(`torch-${sectionId}`).src = RESOURCES.LIT_TORCH;
+            playAudio(RESOURCES.LEVER_SOUND); // Play a sound for the lit torch!
+        }
+    }
+
+    function toggleTable(leverEl, contentId) {
+        if (leverEl.classList.contains('pulled')) return; 
+
+        const tableContent = document.getElementById(contentId);
+        const sectionId = leverEl.getAttribute('data-section');
+        
+        // 1. Image and Sound
+        leverEl.src = RESOURCES.LEVER_DOWN;
+        playAudio(RESOURCES.LEVER_SOUND);
+        leverEl.classList.add('pulled');
+
+        // 2. Reveal Content
+        tableContent.classList.remove('hidden-table');
+        tableContent.classList.add('visible-table');
+
+        // 3. Update Torch Status
+        sectionCompletion[sectionId].revealed++;
+        checkSectionCompletion(sectionId);
+    }
+    
+    // --- Quiz Logic ---
+
+    function loadQuestion() {
+        if (currentQuestionIndex >= questions.length) {
+            showResults();
+            return;
+        }
+
+        answered = false;
+        feedbackEl.textContent = '';
+        nextButton.disabled = true;
+
+        const currentQ = questions[currentQuestionIndex];
+        questionTextEl.textContent = `Question ${currentQuestionIndex + 1}/${questions.length}: ${currentQ.question}`;
+        optionsContainer.innerHTML = '';
+        
+        // Use a copy of options for shuffling
+        let currentOptions = [...options];
+        shuffleArray(currentOptions); 
+
+        currentOptions.forEach((option, index) => {
+            const inputId = `option-${index}`;
+            const label = document.createElement('label');
+            label.className = 'option-label';
+            label.setAttribute('for', inputId);
+            
+            const radio = document.createElement('input');
+            radio.type = 'radio';
+            radio.name = 'quiz-option';
+            radio.id = inputId;
+            radio.value = option;
+            radio.onclick = checkAnswer;
+
+            label.appendChild(radio);
+            label.appendChild(document.createTextNode(option));
+            optionsContainer.appendChild(label);
+        });
+    }
+
+    function checkAnswer(event) {
+        if (answered) return; 
+
+        answered = true;
+        const selectedValue = event.target.value;
+        const correctValue = questions[currentQuestionIndex].answer;
+        const allLabels = optionsContainer.querySelectorAll('.option-label');
+
+        allLabels.forEach(label => {
+            const radio = label.querySelector('input');
+            radio.disabled = true; // Lock all radio buttons
+            
+            if (radio.value === correctValue) {
+                label.classList.add('correct');
+            }
+
+            if (radio.value === selectedValue) {
+                if (selectedValue === correctValue) {
+                    feedbackEl.textContent = '✅ Correct! Redstone signal activated!';
+                    feedbackEl.style.color = '#28a745';
+                    playAudio(RESOURCES.CORRECT_SOUND);
+                    score++;
+                } else {
+                    label.classList.add('incorrect');
+                    feedbackEl.textContent = `❌ Oops! You accidentally hit a villager... The correct answer was: ${correctValue}`;
+                    feedbackEl.style.color = '#dc3545';
+                    playAudio(RESOURCES.INCORRECT_SOUND);
+                }
+            }
+        });
+        nextButton.disabled = false;
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        loadQuestion();
+    }
+
+    function showResults() {
+        document.getElementById('question-box').style.display = 'none';
+        resultsEl.style.display = 'block';
+        scoreTextEl.textContent = `You activated ${score} out of ${questions.length} redstone switches!`;
+    }
+
+    // Start the quiz
+    window.onload = loadQuestion;
+</script>
+
+</body>
+</html>

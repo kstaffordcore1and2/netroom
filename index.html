@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive MDF Network Setup Guide</title>
+    <style>
+        /* --- MINECRAFT THEME STYLES (Kept from last turn) --- */
+        body {
+            font-family: 'Courier New', monospace; /* Blocky/Pixel font */
+            line-height: 1.5;
+            margin: 0;
+            padding: 50px; /* Space for the redstone border */
+            color: #DDD;
+            
+            /* Custom Redstone Border */
+            background-color: #555; /* Dark gray stone background */
+            background-image:
+                url('reddusthorizontal.gif'), 
+                url('reddusthorizontal.gif'), 
+                url('reddustvertical.gif'), 
+                url('reddustvertical.gif'),
+                url('https://placehold.co/100x100/404040/404040?text=.'); /* Inner subtle texture */
+            
+            background-repeat: repeat-x, repeat-x, repeat-y, repeat-y, repeat;
+            
+            background-position:
+                top left,
+                bottom left,
+                top left,
+                top right,
+                center;
+            
+            background-size: auto, auto, auto, auto, 100% 100%;
+            background-attachment: fixed; /* Keep dust in place */
+
+            /* General styling for a blocky look */
+            text-shadow: 1px 1px 0 #000;
+        }
+
+        #container {
+            display: flex;
+            width: 1200px;
+            gap: 20px;
+            background-color: #333; /* Dark block color */
+            padding: 20px;
+            border: 4px solid #111;
+            box-shadow: 8px 8px 0px 0px #1e1e1e; /* Blocky shadow effect */
+            margin: auto;
+            border-radius: 6px;
+        }
+
+        /* --- Guide Panel (The Instructions Tablet) --- */
+        #guide-panel {
+            flex: 1;
+            padding: 20px;
+            border: 3px solid #FF5555; /* Redstone border */
+            background-color: #1e1e1e; /* Darker interior */
+            color: #a0f0a0; /* Creeper green text */
+            box-shadow: inset 0 0 10px #000;
+            border-radius: 4px;
+        }
+        #guide-panel h2 {
+            color: #FFC; /* Gold/Iron color */
+            border-bottom: 2px solid #555;
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+        }
+        #guide-text {
+            min-height: 100px;
+            margin-bottom: 10px;
+        }
+
+        /* --- Device Palette --- */
+        #palette {
+            width: 250px;
+            padding: 20px;
+            border: 3px solid #7A7A7A; /* Iron block border */
+            background-color: #444;
+            box-shadow: 4px 4px 0px #1e1e1e;
+            overflow-y: auto;
+            max-height: 600px;
+            border-radius: 4px;
+        }
+        .palette-item-wrapper {
+            position: relative;
+            width: 100%;
+            height: 60px; 
+            margin-bottom: 10px;
+            padding: 5px;
+            border: 1px solid #555;
+            background-color: #555;
+            box-shadow: inset 0 0 5px #222;
+            border-radius: 3px;
+            box-sizing: border-box;
+            text-align: center;
+        }
+        .palette-item-wrapper p {
+            font-size: 0.7em;
+            color: #FFF;
+            margin-top: 3px;
+        }
+        
+        /* --- Rack Area --- */
+        #rack-column {
+             display: flex;
+             flex-direction: column; /* FIX: Added for vertical stacking of rack and pearl */
+             justify-content: flex-start; 
+             align-items: center; /* Center the items within the column */
+        }
+        #rack-area {
+            position: relative;
+            /* Using a common compact rack dimension that allows 8U visuals */
+            width: 429px; 
+            height: 350px; 
+            background-image: url('rack.gif');
+            background-size: cover;
+            background-repeat: no-repeat;
+            border: 4px solid #111; 
+            box-shadow: inset 0 0 20px #000;
+            border-radius: 4px;
+        }
+        
+        /* --- Components (Draggable Devices) --- */
+        .component {
+            width: 100%; 
+            height: 40px;
+            cursor: grab;
+            transition: box-shadow 0.1s;
+            box-sizing: border-box;
+            user-select: none;
+            overflow: hidden;
+            border: 2px solid #7A7A7A; 
+            border-radius: 3px;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        .component img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            image-rendering: pixelated; 
+        }
+
+        .component:active {
+            cursor: grabbing;
+        }
+
+        .installed-component {
+            position: absolute;
+            z-index: 10;
+            cursor: pointer;
+            width: 429px; 
+            height: 40px; 
+            box-sizing: border-box;
+            border: 3px solid #4CAF50; /* Emerald Block green border when placed */
+            box-shadow: 0 0 5px #4CAF50;
+            overflow: hidden;
+        }
+        .installed-component img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            image-rendering: pixelated;
+        }
+
+        .drop-zone {
+            position: absolute;
+            width: 100%;
+            height: 40px;
+            border: 2px dashed #FF5555; /* Redstone dust outline */
+            background-color: rgba(255, 85, 85, 0.1);
+            pointer-events: none;
+        }
+
+        /* --- Cabling/Connections --- */
+        .cable {
+            position: absolute;
+            pointer-events: none;
+            transform-origin: 0 0;
+            height: 3px; /* Thicker cable */
+            background-color: #00AAFF; /* Diamond/Blue color */
+            z-index: 5;
+            border-radius: 2px;
+        }
+        .highlight-cabling {
+            box-shadow: 0 0 10px 5px #FFF !important; /* Bright white glow */
+        }
+
+        /* --- Message Box --- */
+        #message-box {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 20px 40px;
+            background-color: #444;
+            border: 4px solid #FF5555;
+            color: #FFC;
+            text-align: center;
+            z-index: 1000;
+            display: none;
+            box-shadow: 10px 10px 0px #1e1e1e;
+            border-radius: 6px;
+            animation: bounceIn 0.3s;
+        }
+        #message-box button {
+            margin-top: 15px;
+            padding: 8px 15px;
+            background-color: #7A7A7A;
+            border: 2px solid #555;
+            color: black;
+            cursor: pointer;
+            box-shadow: 2px 2px 0px #000;
+            border-radius: 4px;
+        }
+        @keyframes bounceIn {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+            100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+<div id="container">
+    
+    <div id="guide-panel">
+        <h2 id="guide-title">Interactive MDF Setup Guide: Step 1</h2>
+        <div id="guide-text"></div>
+        <div id="status-text">Devices placed: 0/6</div>
+    </div>
+
+    <div id="rack-column">
+        <div id="rack-area">
+            </div>
+
+        <div id="completion-bonus" style="text-align: center; margin-top: 30px; display: none; width: 429px;">
+            <p style="color: #FFC; font-size: 1.2em; border-bottom: 2px solid #FFC; padding-bottom: 5px;">QUEST COMPLETE</p>
+            <p style="color: gold; text-shadow: 0 0 5px gold; margin-bottom: 15px;">Travel to next destination!</p>
+            <img id="pearl-image" src="pearl.gif" alt="Ender Pearl" 
+                 style="width: 80px; height: 80px; cursor: pointer; border: 4px solid #00AAFF; box-shadow: 0 0 15px 5px #00AAFF; border-radius: 50%; image-rendering: pixelated; transition: transform 0.2s;" 
+                 onmouseover="this.style.transform='scale(1.1)'" 
+                 onmouseout="this.style.transform='scale(1)'"
+                 onerror="this.onerror=null;this.src='https://placehold.co/80x80/00AAFF/FFFFFF?text=P';" />
+        </div>
+        </div>
+
+    <div id="palette">
+        <h2>Component Inventory</h2>
+        <div class="palette-item-wrapper">
+            <div class="component" onmousedown="dragMouseDown(event)" data-id="patch-panel" data-u="1">
+                <img src="patchpanel.gif" alt="Patch Panel" onerror="this.onerror=null;this.src='https://placehold.co/429x40/333333/ffffff?text=Patch+Panel';" />
+            </div>
+            <p>Patch Panel (U1)</p>
+        </div>
+        
+        <div class="palette-item-wrapper">
+            <div class="component" onmousedown="dragMouseDown(event)" data-id="router" data-u="4">
+                <img src="router.gif" alt="Business Router" onerror="this.onerror=null;this.src='https://placehold.co/429x40/333333/ffffff?text=Router';" />
+            </div>
+            <p>Business Router (U4)</p>
+        </div>
+        
+        <div class="palette-item-wrapper">
+            <div class="component" onmousedown="dragMouseDown(event)" data-id="managed-switch" data-u="5">
+                <img src="switch.gif" alt="Network Switch" onerror="this.onerror=null;this.src='https://placehold.co/429x40/333333/ffffff?text=Switch';" />
+            </div>
+            <p>Network Switch (U5)</p>
+        </div>
+        
+        <div class="palette-item-wrapper">
+            <div class="component" onmousedown="dragMouseDown(event)" data-id="server" data-u="6">
+                <img src="server.gif" alt="Main Application Server" onerror="this.onerror=null;this.src='https://placehold.co/429x40/333333/ffffff?text=App+Server';" />
+            </div>
+            <p>Main Application Server (U6)</p>
+        </div>
+        
+        <div class="palette-item-wrapper">
+            <div class="component" onmousedown="dragMouseDown(event)" data-id="raid" data-u="7">
+                <img src="raid.gif" alt="RAID Server" onerror="this.onerror=null;this.src='https://placehold.co/429x40/333333/ffffff?text=RAID+Server';" />
+            </div>
+            <p>RAID Server (U7)</p>
+        </div>
+        
+        <div class="palette-item-wrapper">
+            <div class="component" onmousedown="dragMouseDown(event)" data-id="ups" data-u="8">
+                <img src="powersupply.gif" alt="UPS" onerror="this.onerror=null;this.src='https://placehold.co/429x40/333333/ffffff?text=UPS+Power';" />
+            </div>
+            <p>UPS (U8)</p>
+        </div>
+        
+    </div>
+</div>
+
+<div id="message-box">
+    <p id="message-content"></p>
+    <button onclick="hideMessage()">OK</button>
+</div>
+
+
+<script>
+    // --- Configuration and Resources ---
+    const RESOURCES = {
+        // NOTE: These files must be in the same folder as this HTML file!
+        CORRECT_SOUND: "correct.mp3", // Success sound
+        INCORRECT_SOUND: "oof.mp3",   // Failure sound
+        PEARL_SOUND: "pearl.mp3",     // FIX: Completion Sound Added
+    };
+
+    // --- Core Device Data (Updated for 6 devices and new U-slots) ---
+    const componentData = {
+        'patch-panel': { u: 1, name: 'Patch Panel', img: 'patchpanel.gif' },
+        'router': { u: 4, name: 'Business Router', img: 'router.gif' },
+        'managed-switch': { u: 5, name: 'Network Switch', img: 'switch.gif' }, 
+        'server': { u: 6, name: 'Main Application Server', img: 'server.gif' },
+        'raid': { u: 7, name: 'RAID Server', img: 'raid.gif' },
+        'ups': { u: 8, name: 'UPS', img: 'powersupply.gif' }, // Using powersupply.gif for UPS
+    };
+    
+    // --- Ordered Steps (Updated with EXACT User Content) ---
+    const steps = [
+        { 
+            id: 'ups', 
+            u: 8, 
+            text: "Install <b>Backup Power (UPS)</b> to the <b>bottom-most position (U8)</b> in the rack. <br><br>The <b>UPS</b> must be installed on the bottom for safety, as it's the heaviest component. For a small business, you should estimate total power consumption in order to ensure redundancy and adequate runtime for all critical devices during an outage." 
+        },
+        { 
+            id: 'raid', 
+            u: 7, 
+            text: "Install the <b>Data Backup System (RAID Server)</b> directly above the UPS in <b>U7</b>. <br><br> The <b>RAID (Redundant Array of Independent Disks) Server</b> is dedicated to backing up all data. Its primary purpose is data redundancy and disaster recovery, ensuring business continuity even if one hard drive fails." 
+        },
+        { 
+            id: 'server', 
+            u: 6, 
+            text: "Install the <b>Main Application Server</b> above the RAID unit in <b>U6</b>. <br><br>This is the core server running business applications, like file sharing, email hosting, or a central accounting database. It handles the daily operational needs of the company, distinct from the RAID server which only handles backup." 
+        },
+        { 
+            id: 'managed-switch', 
+            u: 5, 
+            text: "Install the <b>Network Switch</b> for connecting all internal devices above the Regular Server in <b>U5</b>. <br><br>The <b>Switch</b> is essential for connecting end devices within a local area network. <br>Primary Function: Forwards traffic based on the destination <b>MAC address</b>. They operate primarily at OSI Layer 2 (the data link layer)." 
+        },
+        { 
+            id: 'router', 
+            u: 4, 
+            text: "Install the <b>Business Router</b> above the Switch in <b>U4</b>.<br><br>The <b>Business Router</b> is your internet gateway. <br>Primary Function: Routers make forwarding decisions based on the destination <b>IP address</b> contained within a packet. They operate at OSI Layer 3 (the network layer)." 
+        },
+        { 
+            id: 'patch-panel', 
+            u: 1, 
+            text: "Install the <b>Patch Panel</b> in the <b>top most slot (U1)</b>. <br><br>The <b>Patch Panel</b> is a static component where all permanent, structured cables terminate. Think of all the cabling that resides in the walls, ceilings/plenum or under buildings and how they make their way back to the patch panel.<br> Primary Function: They serve as a centralized termination point for network cables that run permanently throughout a building." 
+        },
+        { 
+            id: 'cabling-1', 
+            u: '4-5', // Router (U4) to Switch (U5)
+            text: "Connect the <b>Core Network Link</b>.<br><br>Click the <b>Router<b>, then click the <b>Switch</b>.<br><br> <b>Fiber optic cables</b> are commonly used in network racks for high-speed, high-bandwidth connections between core network devices due to their resilience to electrical interference and high throughput." 
+        },
+        { 
+            id: 'cabling-2', 
+            u: '5-1', // Switch (U5) to Patch Panel (U1)
+            text: "Finalizing the network rack by linking the switch to the patch panel.<br><br>Click the <b>Switch</b>, then click the <b>Patch Panel</b>.<br><br>Using <b>patch cables</b> from the switch to the patch panel is the final step in the structured cabling, allowing all office drops to connect to the active network equipment." 
+        },
+        { 
+            id: 'complete', 
+            text: "<b>CONGRATULATIONS!</b> The network rack setup is complete and operational. Your network is now stable, organized, and ready for deployment. <br><br>Final security steps include installing the <b>lockable front door</b> and restricting access. Your network is only as secure as the physical access to your vital MDF components." 
+        }
+    ];
+
+    const rackArea = document.getElementById('rack-area');
+    const guideTextEl = document.getElementById('guide-text');
+    const guideTitleEl = document.getElementById('guide-title');
+    const statusTextEl = document.getElementById('status-text');
+
+    let currentStep = 0;
+    const TOTAL_COMPONENTS = 6; // Now 6 components for installation
+    let placedComponents = 0;
+    const TOTAL_U_SLOTS = 8; // Visual 8U rack
+
+    // Drag and Drop Globals
+    let draggedElement = null;
+    let originalParent = null; 
+    let offset = { x: 0, y: 0 };
+    let scrollInterval = null;
+
+
+    // --- Utility Functions ---
+
+    function playAudio(path) {
+        try {
+            const audio = new Audio(path);
+            audio.play();
+        } catch (e) {
+            console.warn("Audio playback failed (check if the files exist):", e);
+        }
+    }
+
+    function showMessage(message) {
+        document.getElementById('message-content').innerHTML = message;
+        document.getElementById('message-box').style.display = 'block';
+    }
+
+    function hideMessage() {
+        document.getElementById('message-box').style.display = 'none';
+    }
+
+    function getDropZonePosition(u) {
+        const rackRect = rackArea.getBoundingClientRect();
+        const uHeight = rackRect.height / TOTAL_U_SLOTS; 
+        const top = (u - 1) * uHeight; 
+        return { top: top, height: uHeight };
+    }
+
+    function createDropZones() {
+        // Create 8 visual U-slots
+        for (let u = 1; u <= TOTAL_U_SLOTS; u++) {
+            const pos = getDropZonePosition(u);
+            const dropZone = document.createElement('div');
+            dropZone.className = 'drop-zone';
+            dropZone.style.top = `${pos.top}px`;
+            dropZone.style.height = `${pos.height}px`;
+            dropZone.setAttribute('data-u', u);
+            rackArea.appendChild(dropZone);
+        }
+    }
+
+
+    function updateGuide() {
+        const completionBonusEl = document.getElementById('completion-bonus');
+        
+        if (currentStep >= steps.length - 1) { 
+            guideTitleEl.textContent = "BUILD COMPLETE! (Redstone Active)";
+            guideTextEl.innerHTML = steps[steps.length - 1].text;
+            statusTextEl.textContent = `Devices placed: ${TOTAL_COMPONENTS}/${TOTAL_COMPONENTS}. Cabling done.`;
+            completionBonusEl.style.display = 'block'; // This now executes
+            return;
+        }
+
+        const step = steps[currentStep];
+        // Display step number correctly, skipping the final 'complete' step for numbering
+        const stepNumber = currentStep + 1;
+        guideTitleEl.textContent = `Interactive MDF Setup Guide: Step ${stepNumber}`;
+        
+        // Ensure the guide text updates with the full, rich content
+        guideTextEl.innerHTML = step.text;
+
+        statusTextEl.textContent = `Devices placed: ${placedComponents}/${TOTAL_COMPONENTS}`;
+    }
+
+    // --- Drag & Drop Handlers (The Core Fix Re-applied) ---
+
+    function dragMouseDown(e) {
+        e = e || window.event;
+        e.preventDefault();
+
+        draggedElement = e.target.closest('.component');
+        if (!draggedElement) return;
+        
+        originalParent = draggedElement.parentElement;
+
+        if (currentStep < TOTAL_COMPONENTS) {
+            const requiredId = steps[currentStep].id;
+            if (draggedElement.getAttribute('data-id') !== requiredId) {
+                const requiredName = componentData[requiredId].name;
+                showMessage(`Hold on! The guide currently requires the <b>${requiredName}</b> (Step ${currentStep + 1}).`);
+                draggedElement = null; 
+                return;
+            }
+        } else {
+             // If installation phase is complete, no dragging is allowed
+            draggedElement = null; 
+            return;
+        }
+
+
+        offset.x = e.clientX - draggedElement.getBoundingClientRect().left;
+        offset.y = e.clientY - draggedElement.getBoundingClientRect().top;
+
+        document.body.appendChild(draggedElement);
+        draggedElement.style.position = 'fixed';
+        draggedElement.style.zIndex = '100';
+        
+        // Explicitly set the width and height during drag to match the rack slot size
+        draggedElement.style.width = '429px'; 
+        draggedElement.style.height = '40px'; 
+
+
+        document.onmouseup = closeDragElement;
+        document.onmousemove = elementDrag;
+
+        startAutoScroll();
+    }
+
+    function elementDrag(e) {
+        e = e || window.event;
+        e.preventDefault();
+        
+        if (!draggedElement) return;
+
+        let newX = e.clientX - offset.x;
+        let newY = e.clientY - offset.y;
+
+        draggedElement.style.left = newX + 'px';
+        draggedElement.style.top = newY + 'px';
+    }
+
+    function startAutoScroll() {
+        const scrollZone = 50; 
+        const scrollSpeed = 10;
+
+        scrollInterval = setInterval(() => {
+            if (!draggedElement) return stopAutoScroll();
+
+            let scrollY = 0;
+            const y = draggedElement.getBoundingClientRect().top;
+            
+            if (y < scrollZone) {
+                scrollY = -scrollSpeed;
+            } else if (window.innerHeight - y < scrollZone) {
+                scrollY = scrollSpeed;
+            }
+            
+            if (scrollY !== 0) {
+                window.scrollBy(0, scrollY);
+            }
+        }, 20);
+    }
+
+    function stopAutoScroll() {
+        if (scrollInterval) {
+            clearInterval(scrollInterval);
+            scrollInterval = null;
+        }
+    }
+
+    function checkPlacement(elmnt) {
+        const componentId = elmnt.getAttribute('data-id');
+        const requiredU = parseInt(elmnt.getAttribute('data-u'));
+        
+        const rackRect = rackArea.getBoundingClientRect();
+        const elmntRect = elmnt.getBoundingClientRect();
+
+        const dropX = elmntRect.left + elmntRect.width / 2;
+        const dropY = elmntRect.top + elmntRect.height / 2;
+
+        const uHeight = rackRect.height / TOTAL_U_SLOTS; 
+        
+        // 1. Check if dropped inside the rack area
+        if (dropX < rackRect.left || dropX > rackRect.right || dropY < rackRect.top || dropY > rackRect.bottom) {
+            return false; // Not in rack
+        }
+
+        // 2. Determine which U slot the component was dropped into
+        const uSlotIndex = Math.floor((dropY - rackRect.top) / uHeight);
+        const actualU = uSlotIndex + 1;
+
+        if (actualU === requiredU) {
+            // SUCCESSFUL PLACEMENT
+            
+            // 1. Finalize position and class
+            rackArea.appendChild(elmnt); // Move element into the rack
+            elmnt.style.position = 'absolute';
+            elmnt.style.top = `${uSlotIndex * uHeight}px`; // Snap to the top of the U slot
+            elmnt.style.left = '0px';
+            elmnt.style.transform = 'none'; 
+            elmnt.classList.remove('component');
+            elmnt.classList.add('installed-component');
+            elmnt.setAttribute('data-u-placed', actualU);
+            
+            // 2. Update state and guide
+            placedComponents++;
+            currentStep++;
+            updateGuide();
+            
+            // 3. Play success sound!
+            playAudio(RESOURCES.CORRECT_SOUND);
+            
+            // 4. Show confirmation
+            showMessage(`Success! The <b>${componentData[componentId].name}</b> is secured in U${requiredU}.`);
+            return true;
+
+        } else {
+            // INCORRECT PLACEMENT
+            showMessage(`That's the wrong slot! The <b>${componentData[componentId].name}</b> must go into <b>U${requiredU}</b> (slot ${requiredU}). Try again.`);
+            playAudio(RESOURCES.INCORRECT_SOUND);
+            return false;
+        }
+    }
+
+    function closeDragElement(e) {
+        stopAutoScroll();
+        document.onmouseup = null;
+        document.onmousemove = null;
+
+        if (!draggedElement) return;
+
+        // Re-implementing the correct coordinate-based drop check
+        const rackRect = rackArea.getBoundingClientRect();
+        const elmntRect = draggedElement.getBoundingClientRect();
+
+        const dropX = elmntRect.left + elmntRect.width / 2;
+        const dropY = elmntRect.top + elmntRect.height / 2;
+
+        let placementSuccess = false;
+
+        // Check if the center of the dropped item is within the rack area's boundaries
+        if (dropX >= rackRect.left && dropX <= rackRect.right && 
+            dropY >= rackRect.top && dropY <= rackRect.bottom) {
+            
+            // If it's over the rack, proceed to check if it's the correct U slot
+            placementSuccess = checkPlacement(draggedElement);
+        }
+        // END FIX
+
+        if (!placementSuccess) {
+            // Return to palette
+            originalParent.appendChild(draggedElement);
+            
+            // Reset fixed position styles and rely on parent/CSS for centering
+            draggedElement.style.position = 'absolute'; 
+            draggedElement.style.top = '50%';
+            draggedElement.style.left = '50%';
+            draggedElement.style.transform = 'translate(-50%, -50%)';
+            
+            // Also unset the temporary width/height set during drag
+            draggedElement.style.width = '';
+            draggedElement.style.height = '';
+        }
+
+        draggedElement = null;
+        originalParent = null;
+    }
+
+    // --- Cabling Logic ---
+
+    function drawCable(x1, y1, x2, y2, container) {
+        const distance = Math.sqrt(Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2));
+        const angle = Math.atan2(y2 - y1, x2 - x1);
+
+        const cable = document.createElement('div');
+        cable.className = 'cable';
+        cable.style.left = `${x1}px`;
+        cable.style.top = `${y1}px`;
+        cable.style.width = `${distance}px`;
+        cable.style.transform = `rotate(${angle}rad)`;
+
+        container.appendChild(cable);
+        return cable;
+    }
+
+    let isCablingMode = false;
+    let cableStartElement = null;
+
+    function handleCableConnection(installedEl) {
+        // Only allow cabling if the installation phase is complete
+        if (currentStep < TOTAL_COMPONENTS) {
+            showMessage(`Please finish installing all <b>${TOTAL_COMPONENTS}</b> required devices before starting the cabling phase.`);
+            return;
+        }
+        
+        const requiredKeyU = steps[currentStep].u; 
+        const [reqStartU, reqEndU] = requiredKeyU.split('-');
+        
+        const reqStartEl = document.querySelector(`.installed-component[data-u-placed="${reqStartU}"]`);
+        const reqEndEl = document.querySelector(`.installed-component[data-u-placed="${reqEndU}"]`);
+
+        if (!reqStartEl || !reqEndEl) {
+             showMessage("Error: Required devices not found in the rack slots for this cabling step.");
+             return;
+        }
+
+        const reqStartId = reqStartEl.getAttribute('data-id');
+        const reqEndId = reqEndEl.getAttribute('data-id');
+
+        // --- Start Cabling Mode ---
+        if (!isCablingMode) {
+            const clickedId = installedEl.getAttribute('data-id');
+            // Must start with the required starting component for this step
+            if (clickedId !== reqStartId) {
+                 showMessage(`Wait! The guide requires you to start the cable from the <b>${componentData[reqStartId].name}</b> (U${reqStartU}).`);
+                 return;
+            }
+
+            isCablingMode = true;
+            cableStartElement = installedEl;
+            installedEl.classList.add('highlight-cabling');
+            guideTextEl.innerHTML = `Cabling mode started: <b>${componentData[clickedId].name}</b> selected. Now click the <b>${componentData[reqEndId].name}</b> to complete the connection.`;
+            return;
+        }
+
+        // --- End Cabling Mode (Attempt Connection) ---
+        
+        const startId = cableStartElement.getAttribute('data-id');
+        const endId = installedEl.getAttribute('data-id');
+        
+        // Clean up highlighting and mode flag
+        cableStartElement.classList.remove('highlight-cabling');
+        isCablingMode = false;
+
+        if (startId === reqStartId && endId === reqEndId) {
+            // Successful Cable Connection
+            
+            const rackRect = rackArea.getBoundingClientRect();
+            const startRect = cableStartElement.getBoundingClientRect();
+            const endRect = installedEl.getBoundingClientRect();
+
+            // Calculate center coordinates relative to the rack
+            const startX = startRect.left + startRect.width / 2 - rackRect.left;
+            const startY = startRect.top + startRect.height / 2 - rackRect.top;
+            const endX = endRect.left + endRect.width / 2 - rackRect.left;
+            const endY = endRect.top + endRect.height / 2 - rackRect.top;
+
+            drawCable(startX, startY, endX, endY, rackArea);
+            
+            currentStep++;
+            updateGuide();
+            playAudio(RESOURCES.CORRECT_SOUND);
+            showMessage(`Connection complete! You wired the <b>${componentData[startId].name}</b> to the <b>${componentData[endId].name}</b>.`);
+            
+        } else {
+            // Incorrect Cable Connection
+            playAudio(RESOURCES.INCORRECT_SOUND);
+            showMessage(`Incorrect cable connection. The guide requires connecting the <b>${componentData[reqStartId].name}</b> (U${reqStartU}) to the </b>${componentData[reqEndId].name}<b> (U${reqEndU}) next.`);
+            // Restore guide text (which points to the current step)
+            updateGuide();
+        }
+
+        cableStartElement = null;
+    }
+
+
+    // --- Initialization ---
+
+    function init() {
+        // 1. Create Drop Zones (8 visual U-slots)
+        createDropZones();
+        
+        // 2. Add click listener to rack area for installed components (cabling)
+        rackArea.addEventListener('click', (e) => {
+            const installedEl = e.target.closest('.installed-component');
+            if (installedEl) {
+                handleCableConnection(installedEl);
+            }
+        });
+
+        // 3. Add listener for the completion image (FIX: Listener Re-added)
+        const pearlImageEl = document.getElementById('pearl-image');
+        if (pearlImageEl) {
+            pearlImageEl.addEventListener('click', () => {
+                playAudio(RESOURCES.PEARL_SOUND);
+                // Delay navigation slightly to let the sound play
+                setTimeout(() => {
+                    window.location.href = 'routeswitch.html';
+                }, 500); // 500ms delay before navigating
+            });
+        }
+
+
+        // 4. Start the guide
+        updateGuide();
+    }
+
+    window.onload = init;
+</script>
+
+</body>
+</html>
